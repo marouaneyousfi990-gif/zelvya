@@ -4,43 +4,37 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@400;500&family=Great+Vibes&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=5">
+  <link rel="stylesheet" href="style.css?v=7">
   <title>Zelvya</title>
 </head>
 <body>
-  <div class="top">Livraison gratuite partout au Maroc, paiement à la livraison</div>
-
   <header>
-    <a href="#" style="text-decoration:none">
-      <h1 class="logo">Zelvya</h1>
-    </a>
-    <input id="q" type="search" placeholder="Rechercher un article…">
-    <button id="cartb">Panier (0)</button>
+    <a href="#" class="mini">Zelvya</a>
+    <label class="find">⌕<input id="q" type="search" placeholder="Chercher…" aria-label="Recherche"></label>
+    <button id="cartb" aria-label="Panier">👜<span id="n">0</span></button>
   </header>
 
   <nav id="cats"></nav>
 
   <main>
     <div id="home">
-      <section class="cine">
-        <img id="hero" alt="" hidden>
-        <div>
-          <small>NOUVELLE COLLECTION</small>
-          <h2>Zelvya</h2>
-          <p>Douce, chic, toi. ♡</p>
-          <a class="btn" href="#list">Découvrir</a>
-        </div>
+      <section class="intro">
+        <svg viewBox="0 0 300 300" role="img" aria-label="Zelvya">
+          <circle cx="150" cy="150" r="138" fill="#fff0f4" stroke="#fff" stroke-width="12" stroke-dasharray="1 22" stroke-linecap="round"/>
+          <circle cx="150" cy="150" r="118" fill="none" stroke="#a8325e" stroke-width="2"/>
+          <path d="M150 82C110 45 92 62 100 82s28 16 50 0C172 98 192 102 200 82s-10-37-50 0M144 86l-14 30M156 86l14 30" fill="#f6a9c2" stroke="#a8325e" stroke-width="3" stroke-linejoin="round"/>
+          <text x="150" y="188" text-anchor="middle" font-family="'Great Vibes',cursive" font-size="78" fill="#a8325e">Zelvya</text>
+          <text x="150" y="222" text-anchor="middle" font-size="12" letter-spacing="6" fill="#a8325e">BOUTIQUE</text>
+        </svg>
+        <p>Scroll ↓</p>
       </section>
 
-      <section id="stage" class="stage" hidden></section>
+      <div id="list">Chargement…</div>
 
-      <div class="perks">
-        <p><b>Livraison gratuite</b><br>Dans tout le Maroc</p>
-        <p><b>Paiement à la livraison</b><br>Payez à la réception</p>
-        <p><b>Besoin d’aide ?</b><br><a id="wa">WhatsApp</a> et <a id="ig">Instagram</a></p>
-      </div>
-
-      <div id="list" class="grid">Chargement…</div>
+      <footer>
+        Livraison gratuite partout au Maroc, paiement à la livraison<br>
+        <a id="wa">WhatsApp</a> · <a id="ig">Instagram</a>
+      </footer>
     </div>
 
     <section id="pp" hidden></section>
@@ -90,7 +84,18 @@
 
     function grid() {
       const l = items.filter(p => (cat === "Tout" || p.category === cat) && norm(p.name + " " + p.category).includes(norm(q.value)));
-      list.innerHTML = l.map(card).join("") || "Aucun article trouvé.";
+      list.innerHTML = l.map(p => `
+        <section class="stage slide" data-id="${p.id}">
+          <span class="word">Zelvya</span>
+          <div class="info"></div>
+          ${cols(p).map((x, n) => `<img class="it" loading="lazy" src="${esc(x.i[0])}" alt="${esc(p.name + " " + x.c)}" data-k="${n}">`).join("")}
+        </section>
+      `).join("") || `<p class="none">Aucun article trouvé.</p>`;
+      io.disconnect();
+      list.querySelectorAll(".slide").forEach(sec => {
+        draw(sec, 0);
+        io.observe(sec);
+      });
     }
 
     function menu() {
@@ -107,66 +112,54 @@
     }
 
     q.oninput = () => {
-      if (cur) location.hash = "";
+      if (cur) {
+        location.hash = "";
+        route();
+      }
       grid();
+      list.scrollIntoView();
     };
 
     const tones = {
       noir: "#2b2226",
-      blanc: "#b9a596",
-      rose: "#d4638a",
+      blanc: "#a88f7f",
+      rose: "#c4557c",
       rouge: "#a92d42",
-      bleu: "#5b6c98",
-      vert: "#5d8a72",
-      beige: "#b08d6a",
+      bleu: "#526394",
+      vert: "#4f7f66",
+      beige: "#a07c5a",
       marron: "#7a5140",
-      gris: "#77737a",
-      violet: "#80609a",
-      jaune: "#b98a22"
+      gris: "#6d6a70",
+      violet: "#75548f",
+      jaune: "#a87c16"
     };
 
-    let timer;
-    function showcase() {
-      const p = items.find(p => cols(p).length > 1) || items[0];
-      if (!p) return;
-      const C = cols(p);
-      let k = 0;
+    const accent = c => document.documentElement.style.setProperty("--accent", c);
+    const io = new IntersectionObserver(l => l.forEach(e => {
+      e.target.classList.toggle("in", e.isIntersecting);
+      if (e.isIntersecting) accent(e.target.dataset.c);
+    }), { threshold: .55 });
 
-      const draw = () => {
-        const c = C[k];
-        stage.style.background = tones[norm(c.c).split(" ")[0]] || "#a8325e";
-        stage.innerHTML = `
-          <span class="word">Zelvya</span>
-          <div class="info">
-            <h2>${esc(p.name)}</h2>
-            ${tag(p)}<br>
-            ${C.map((x, n) => x.c ? `<button class="chip ${n === k ? "on" : ""}" data-k="${n}">${esc(x.c)}</button>` : "").join("")}<br>
-            <button onclick="openP(${p.id})">Je le veux ♡</button>
-          </div>
-          <img class="main" src="${esc(c.i[0])}" alt="${esc(p.name)}">
-          <div class="side">
-            ${C.map((x, n) => n === k ? "" : `<img src="${esc(x.i[0])}" alt="${esc(x.c)}" data-k="${n}">`).join("")}
-          </div>
-        `;
-      };
-
-      stage.onclick = e => {
-        if (e.target.dataset.k) {
-          clearInterval(timer);
-          k = +e.target.dataset.k;
-          draw();
-        }
-      };
-
-      stage.hidden = false;
-      draw();
-      if (C.length > 1 && !matchMedia("(prefers-reduced-motion:reduce)").matches) {
-        timer = setInterval(() => {
-          k = (k + 1) % C.length;
-          draw();
-        }, 3500);
-      }
+    function draw(sec, k) {
+      const p = items.find(p => p.id === +sec.dataset.id), C = cols(p);
+      sec.dataset.c = sec.style.backgroundColor = tones[norm(C[k].c).split(" ")[0]] || "#a8325e";
+      sec.querySelectorAll(".it").forEach((im, n) => im.dataset.pos = Math.min((n - k + C.length) % C.length, 3));
+      sec.querySelector(".info").innerHTML = `
+        <small>${esc(p.category)}</small>
+        <h2>${esc(p.name)}</h2>
+        ${tag(p)}<br>
+        ${C.map((x, n) => x.c ? `<button class="chip ${n === k ? "on" : ""}" data-k="${n}">${esc(x.c)}</button>` : "").join("")}<br>
+        <button class="want" onclick="openP(${p.id})">${p.sizes ? "Je le veux ♡" : "Épuisé"}</button>
+      `;
     }
+
+    list.onclick = e => {
+      const sec = e.target.closest(".slide");
+      if (sec && e.target.dataset.k) {
+        draw(sec, +e.target.dataset.k);
+        accent(sec.dataset.c);
+      }
+    };
 
     function openP(id) {
       location.hash = "p=" + id;
@@ -176,6 +169,7 @@
       cur = location.hash.startsWith("#p=") && items.find(p => p.id === +location.hash.slice(3));
       home.hidden = !!cur;
       pp.hidden = !cur;
+      if (cur) accent("#a8325e");
       if (cur) {
         ci = 0;
         pick = [{ c: 0, s: "" }];
@@ -244,7 +238,7 @@
 
     function save() {
       try { localStorage.zcart = JSON.stringify(cart) } catch (e) {}
-      cartb.textContent = `Panier (${cart.reduce((n, x) => n + x.qty, 0)})`;
+      n.textContent = cart.reduce((t, x) => t + x.qty, 0);
       let t = 0;
       lines.innerHTML = cart.map((x, n) => {
         const p = items.find(p => p.id === x.id);
@@ -286,11 +280,9 @@
       if (error) return list.textContent = "Erreur de chargement, actualisez la page.";
       items = data;
       cart = cart.filter(x => items.some(p => p.id === x.id));
-      if (items[0]) { hero.src = cols(items[0])[0].i[0]; hero.hidden = false }
       menu();
       grid();
       save();
-      showcase();
       route();
     });
   </script>
