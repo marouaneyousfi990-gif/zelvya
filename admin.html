@@ -73,6 +73,8 @@
           <input id="ca${x.id}" value="${esc(x.category)}">
           <input id="pr${x.id}" type="number" value="${x.price}">
           <input id="sz${x.id}" value="${esc(x.sizes)}">
+          Remise %<input id="di${x.id}" type="number" min="0" max="90" value="${x.discount}">
+          <label><input id="on${x.id}" type="checkbox" style="width:auto" ${x.promo ? "checked" : ""}> Promo active</label><br>
           ${x.colors.map((c, n) => `<button onclick="delC(${x.id},${n})">Retirer ${esc(c.c)}</button>`).join("")}
           <br>
           <button onclick="upd(${x.id})">Enregistrer</button>
@@ -101,7 +103,9 @@
     const upd = id => set(id, {
       category: $("#ca" + id).value.trim(),
       price: +$("#pr" + id).value,
-      sizes: $("#sz" + id).value.trim()
+      sizes: $("#sz" + id).value.trim(),
+      discount: +$("#di" + id).value,
+      promo: $("#on" + id).checked
     });
     const delC = (id, n) => confirm("Retirer cette couleur ?") && set(id, {
       colors: P.find(p => p.id === id).colors.filter((_, i) => i !== n)
@@ -152,4 +156,3 @@
   </script>
 </body>
 </html>
-```[cite: 5]
