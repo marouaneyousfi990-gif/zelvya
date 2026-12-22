@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@400;500&family=Great+Vibes&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=7">
+  <link rel="stylesheet" href="style.css?v=9">
   <title>Zelvya</title>
 </head>
 <body>
@@ -19,13 +19,7 @@
   <main>
     <div id="home">
       <section class="intro">
-        <svg viewBox="0 0 300 300" role="img" aria-label="Zelvya">
-          <circle cx="150" cy="150" r="138" fill="#fff0f4" stroke="#fff" stroke-width="12" stroke-dasharray="1 22" stroke-linecap="round"/>
-          <circle cx="150" cy="150" r="118" fill="none" stroke="#a8325e" stroke-width="2"/>
-          <path d="M150 82C110 45 92 62 100 82s28 16 50 0C172 98 192 102 200 82s-10-37-50 0M144 86l-14 30M156 86l14 30" fill="#f6a9c2" stroke="#a8325e" stroke-width="3" stroke-linejoin="round"/>
-          <text x="150" y="188" text-anchor="middle" font-family="'Great Vibes',cursive" font-size="78" fill="#a8325e">Zelvya</text>
-          <text x="150" y="222" text-anchor="middle" font-size="12" letter-spacing="6" fill="#a8325e">BOUTIQUE</text>
-        </svg>
+        <video src="intro.mp4" poster="silk.jpg" autoplay muted playsinline aria-label="Zelvya"></video>
         <p>Scroll ↓</p>
       </section>
 
@@ -170,8 +164,10 @@
       home.hidden = !!cur;
       pp.hidden = !cur;
       if (cur) accent("#a8325e");
+      document.body.classList.toggle("silk", !!cur);
       if (cur) {
         ci = 0;
+        last = 0;
         pick = [{ c: 0, s: "" }];
         view();
         scrollTo(0, 0);
@@ -179,6 +175,7 @@
     }
 
     onhashchange = route;
+    let last = 0;
 
     function setC(n) {
       ci = n;
@@ -226,6 +223,11 @@
         <h2>Vous aimerez aussi</h2>
         <div class="grid">${more.map(card).join("")}</div>
       `;
+      if (ci !== last) {
+        big.classList.add("swap");
+        last = ci;
+      }
+      accent(tones[norm(C[ci].c).split(" ")[0]] || "#a8325e");
     }
 
     function add() {
@@ -286,5 +288,24 @@
       route();
     });
   </script>
+
+  <div class="petals" aria-hidden="true">
+    <i style="left:0%;animation-duration:7s;animation-delay:-0.0s"></i>
+    <i style="left:61%;animation-duration:8s;animation-delay:-1.3s"></i>
+    <i style="left:22%;animation-duration:9s;animation-delay:-2.6s"></i>
+    <i style="left:83%;animation-duration:10s;animation-delay:-3.9s"></i>
+    <i style="left:44%;animation-duration:11s;animation-delay:-5.2s"></i>
+    <i style="left:5%;animation-duration:12s;animation-delay:-6.5s"></i>
+    <i style="left:66%;animation-duration:7s;animation-delay:-7.8s"></i>
+    <i style="left:27%;animation-duration:8s;animation-delay:-9.1s"></i>
+    <i style="left:88%;animation-duration:9s;animation-delay:-10.4s"></i>
+    <i style="left:49%;animation-duration:10s;animation-delay:-11.7s"></i>
+    <i style="left:10%;animation-duration:11s;animation-delay:-13.0s"></i>
+    <i style="left:71%;animation-duration:12s;animation-delay:-14.3s"></i>
+    <i style="left:32%;animation-duration:7s;animation-delay:-15.6s"></i>
+    <i style="left:93%;animation-duration:8s;animation-delay:-16.9s"></i>
+    <i style="left:54%;animation-duration:9s;animation-delay:-18.2s"></i>
+    <i style="left:15%;animation-duration:10s;animation-delay:-19.5s"></i>
+  </div>
 </body>
 </html>
