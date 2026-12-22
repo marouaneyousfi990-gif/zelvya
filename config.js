@@ -1,8 +1,8 @@
 const CONFIG = {
   SUPABASE_URL: "https://abcdefgh.supabase.co",
-  SUPABASE_KEY: "COLLE_ICI_LA_CLE_ANON",   // clé "anon public" seulement
-  WHATSAPP: "212600000000",                // ton numéro, sans + ni 0
-  INSTAGRAM: "zelvya"
+  SUPABASE_KEY: "sb_publishable_51klldp-GGXh2qVAiF4HLA_A_Pd4Urh",   // clé "anon public" seulement
+  WHATSAPP: "212619966699",                // ton numéro, sans + ni 0
+  INSTAGRAM: "zelvya_clothes"
 };
 const db = supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_KEY);
 const $ = s => document.querySelector(s);
