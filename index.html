@@ -3,100 +3,171 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=2">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=3">
   <title>Zelvya</title>
 </head>
 <body>
-  <div class="awning"></div>
-  <div class="scallop"></div>
+  <div class="top">Livraison gratuite partout au Maroc, paiement à la livraison</div>
 
   <header>
-    <h1>Zelvya</h1>
-    <p>Ton dressing de rêve, livré chez toi 🎀</p>
-    <a class="btn" href="#list">Voir la collection</a>
+    <h1 class="logo">Zelvya</h1>
+    <input id="q" type="search" placeholder="Rechercher un article…">
+    <button id="cartb">Panier (0)</button>
   </header>
 
-  <div class="ribbon" aria-label="Livraison gratuite, paiement à la livraison">
-    <span id="r"></span>
-  </div>
+  <nav id="cats"></nav>
 
   <main>
-    <h2>La collection</h2>
+    <section class="hero">
+      <div>
+        <h2>Nouvelle collection</h2>
+        <p>Des pièces douces et féminines pour tous les jours.</p>
+        <a class="btn" href="#list">Découvrir</a>
+      </div>
+      <img id="hero" alt="" hidden>
+    </section>
+
+    <div class="perks">
+      <p><b>Livraison gratuite</b><br>Dans tout le Maroc</p>
+      <p><b>Paiement à la livraison</b><br>Payez à la réception</p>
+      <p><b>Besoin d’aide ?</b><br><a id="wa">WhatsApp</a> et <a id="ig">Instagram</a></p>
+    </div>
+
     <div id="list" class="grid">Chargement…</div>
   </main>
 
-  <footer>
-    <h2>Une question ?</h2>
-    <a class="btn" id="wa">WhatsApp</a>
-    <a class="btn" id="ig">Instagram</a>
-  </footer>
+  <dialog id="pd"></dialog>
 
-  <dialog id="dlg">
+  <dialog id="cd">
+    <h2>Mon panier</h2>
+    <div id="lines"></div>
     <form id="f">
-      <h2 id="t"></h2>
-      <select name="size" required></select>
       <input name="name" placeholder="Nom complet" required>
       <input name="city" placeholder="Ville" required>
       <input name="address" placeholder="Adresse" required>
-      <input name="phone" type="tel" placeholder="Téléphone (06… / 07…)" pattern="0[5-7][0-9]{8}" required>
-      <button>Commander</button>
-      <button type="button" onclick="dlg.close()">Fermer</button>
+      <input name="phone" type="tel" placeholder="06… / 07…" pattern="0[5-7][0-9]{8}" required>
+      <button>Confirmer la commande</button>
     </form>
     <div id="ok" hidden>
-      <h2>Commande enregistrée 💕</h2>
-      <a class="btn" id="send" target="_blank">Confirmer sur WhatsApp</a>
-      <button onclick="dlg.close()">Fermer</button>
+      <h2>Commande enregistrée</h2>
+      <a class="btn" id="send" target="_blank">Envoyer sur WhatsApp</a>
     </div>
+    <button onclick="cd.close()">Fermer</button>
   </dialog>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
   <script src="config.js"></script>
   <script>
-    let items = [], cur;
-    $("#r").textContent = "Livraison gratuite partout au Maroc ♡ Paiement à la livraison ♡ ".repeat(8);
+    let items = [], cart = [], cat = "Tout", cur, ci, size;
+    try { cart = JSON.parse(localStorage.zcart) || [] } catch (e) {}
     $("#wa").href = "https://wa.me/" + CONFIG.WHATSAPP;
     $("#ig").href = "https://instagram.com/" + CONFIG.INSTAGRAM;
 
-    db.from("products").select("*").order("id", { ascending: false }).then(({ data, error }) => {
-      items = data || [];
-      $("#list").innerHTML = error
-        ? "Erreur de chargement, actualisez la page."
-        : items.map(p => `
-            <div class="p">
-              <img src="${esc(p.image)}" alt="${esc(p.name)}">
-              <span class="tag">${p.price} DH</span>
-              <h3>${esc(p.name)}</h3>
-              ${p.sizes ? `<button onclick="order(${p.id})">Je le veux ♡</button>` : "<p>Épuisé</p>"}
-            </div>
-          `).join("") || "Bientôt disponible 🎀";
-    });
+    const cols = p => p.colors?.length ? p.colors : [{ c: "", i: [p.image] }];
+    const norm = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
-    function order(id) {
-      cur = items.find(p => p.id === id);
-      f.reset();
-      f.hidden = false;
-      ok.hidden = true;
-      $("#t").textContent = cur.name + ", " + cur.price + " DH";
-      f.elements.size.innerHTML = '<option value="">Choisir la taille</option>' +
-        cur.sizes.split(",").map(s => `<option>${esc(s.trim())}</option>`).join("");
-      dlg.showModal();
+    function grid() {
+      const l = items.filter(p => (cat === "Tout" || p.category === cat) && norm(p.name + " " + p.category).includes(norm(q.value)));
+      list.innerHTML = l.map(p => `
+        <button class="p" onclick="openP(${p.id})">
+          <img src="${esc(cols(p)[0].i[0])}" alt="">
+          <div>${esc(p.name)}</div>
+          <b>${p.price} DH</b><br>
+          <small>${esc(cols(p).map(x => x.c).filter(Boolean).join(", "))}<br>${esc(p.sizes || "Épuisé")}</small>
+        </button>
+      `).join("") || "Aucun article trouvé.";
     }
+
+    function menu() {
+      const c = ["Tout", ...new Set(items.map(p => p.category))];
+      cats.innerHTML = c.map((x, i) => `<button data-i="${i}" class="${x === cat ? "on" : ""}">${esc(x)}</button>`).join("");
+      cats.onclick = e => {
+        if (e.target.dataset.i) {
+          cat = c[e.target.dataset.i];
+          menu();
+          grid();
+        }
+      };
+    }
+
+    q.oninput = grid;
+
+    function openP(id) {
+      cur = items.find(p => p.id === id);
+      ci = 0;
+      size = "";
+      view(0);
+      pd.showModal();
+    }
+
+    function view(img) {
+      const c = cols(cur)[ci];
+      pd.innerHTML = `
+        <img id="big" src="${esc(c.i[img])}" alt="">
+        <div class="thumbs">${c.i.map((u, n) => `<img src="${esc(u)}" alt="" onclick="big.src=this.src">`).join("")}</div>
+        <h2>${esc(cur.name)}, ${cur.price} DH</h2>
+        <div>${cols(cur).map((x, n) => x.c ? `<button class="chip ${n === ci ? "on" : ""}" onclick="ci=${n};view(0)">${esc(x.c)}</button>` : "").join("")}</div>
+        <div>${(cur.sizes || "").split(",").filter(Boolean).map(s => `<button class="chip ${s.trim() === size ? "on" : ""}" data-s="${esc(s.trim())}" onclick="size=this.dataset.s;view(0)">${esc(s)}</button>`).join("")}</div>
+        <input id="qty" type="number" min="1" max="20" value="1" aria-label="Quantité">
+        ${cur.sizes ? `<button onclick="add()">Ajouter au panier</button>` : "<p>Épuisé</p>"}
+        <button onclick="pd.close()">Fermer</button>
+      `;
+    }
+
+    function add() {
+      if (!size) return alert("Choisissez une taille.");
+      cart.push({ id: cur.id, color: cols(cur)[ci].c, size, qty: Math.min(20, Math.max(1, parseInt(qty.value) || 1)) });
+      save();
+      pd.close();
+    }
+
+    function save() {
+      try { localStorage.zcart = JSON.stringify(cart) } catch (e) {}
+      cartb.textContent = `Panier (${cart.reduce((n, x) => n + x.qty, 0)})`;
+      let t = 0;
+      lines.innerHTML = cart.map((x, n) => {
+        const p = items.find(p => p.id === x.id);
+        if (!p) return "";
+        t += p.price * x.qty;
+        return `<div class="row">${esc(p.name)} (${esc(x.color)} ${esc(x.size)}) × ${x.qty}: ${p.price * x.qty} DH <button onclick="cart.splice(${n},1);save()">Retirer</button></div>`;
+      }).join("") + (cart.length ? `<h2>Total : ${t} DH</h2>` : "<p>Votre panier est vide.</p>");
+      f.hidden = !cart.length;
+    }
+
+    cartb.onclick = () => { ok.hidden = true; save(); cd.showModal() };
 
     f.onsubmit = async e => {
       e.preventDefault();
-      const o = Object.fromEntries(new FormData(f)), btn = f.querySelector("button");
-      btn.disabled = true;
-      const { error } = await db.from("orders").insert({ ...o, product_id: cur.id });
-      btn.disabled = false;
+      const o = Object.fromEntries(new FormData(f)), b = f.querySelector("button");
+      const txt = cart.map(x => {
+        const p = items.find(p => p.id === x.id);
+        return `- ${p.name} ${x.color} ${x.size} x${x.qty} (${p.price * x.qty} DH)`;
+      }).join("\n");
+      const total = cart.reduce((t, x) => t + items.find(p => p.id === x.id).price * x.qty, 0);
+      b.disabled = true;
+      const { error } = await db.from("commandes").insert({ ...o, items: cart });
+      b.disabled = false;
       if (error) return alert("Commande non envoyée, réessayez.");
       send.href = "https://wa.me/" + CONFIG.WHATSAPP + "?text=" + encodeURIComponent(
-        `Salam Zelvya, je confirme ma commande :\n${cur.name}, taille ${o.size}, ${cur.price} DH\n${o.name}, ${o.phone}\n${o.address}, ${o.city}`
+        `Salam Zelvya, je confirme :\n${txt}\nTotal : ${total} DH\n${o.name}, ${o.phone}\n${o.address}, ${o.city}`
       );
-      f.hidden = true;
+      cart = [];
+      f.reset();
+      save();
       ok.hidden = false;
     };
+
+    db.from("products").select("*").order("id", { ascending: false }).then(({ data, error }) => {
+      if (error) return list.textContent = "Erreur de chargement, actualisez la page.";
+      items = data;
+      cart = cart.filter(x => items.some(p => p.id === x.id));
+      if (items[0]) { hero.src = cols(items[0])[0].i[0]; hero.hidden = false }
+      menu();
+      grid();
+      save();
+    });
   </script>
 </body>
 </html>
-```[cite: 2]
+```[cite: 4]
