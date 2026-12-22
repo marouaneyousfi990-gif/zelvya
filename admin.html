@@ -1,0 +1,33 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Quicksand:wght@500;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"><title>Zelvya admin</title></head><body><main>
+<h1>Admin</h1>
+<form id="login"><input name="email" type="email" placeholder="Email" required><input name="password" type="password" placeholder="Mot de passe" required><button>Se connecter</button></form>
+<div id="app" hidden>
+<h2>Ajouter un produit</h2>
+<form id="add"><input name="name" placeholder="Nom" required><input name="price" type="number" min="1" placeholder="Prix DH" required><input name="sizes" placeholder="Tailles : S,M,L"><input name="photo" type="file" accept="image/*" required><button>Ajouter</button></form>
+<h2>Produits</h2><div id="prods"></div>
+<h2>Commandes</h2><div id="orders"></div>
+</div></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="config.js"></script>
+<script>
+const check=({error})=>{if(error)alert(error.message);return !error};
+login.onsubmit=async e=>{e.preventDefault();if(check(await db.auth.signInWithPassword(Object.fromEntries(new FormData(login)))))show()};
+async function show(){
+  login.hidden=true;app.hidden=false;
+  const p=await db.from("products").select("*").order("id"),o=await db.from("orders").select("*").order("id",{ascending:false});
+  if(!check(p)||!check(o))return;
+  prods.innerHTML=p.data.map(x=>`<div class="row"><b>${esc(x.name)}</b><input id="pr${x.id}" type="number" value="${x.price}"><input id="sz${x.id}" value="${esc(x.sizes)}"><button onclick="save(${x.id})">Enregistrer</button><button onclick="del(${x.id})">Supprimer</button></div>`).join("");
+  orders.innerHTML=o.data.map(x=>{
+    const msg=`Salam ${x.name}, c'est Zelvya 🎀 Votre commande : ${x.product}, taille ${x.size}, ${x.price} DH, livraison gratuite. Vous confirmez ?`;
+    return `<div class="row"><b>${esc(x.product)} (${esc(x.size)}), ${x.price} DH</b><br>${esc(x.name)}, ${esc(x.phone)}<br>${esc(x.address)}, ${esc(x.city)}<br><a class="btn" target="_blank" href="https://wa.me/212${esc(x.phone.slice(1))}?text=${encodeURIComponent(msg)}">WhatsApp au client</a></div>`}).join("")||"Aucune commande.";
+}
+async function save(id){if(check(await db.from("products").update({price:+$("#pr"+id).value,sizes:$("#sz"+id).value.trim()}).eq("id",id)))alert("Enregistré")}
+async function del(id){if(confirm("Supprimer ce produit ?")&&check(await db.from("products").delete().eq("id",id)))show()}
+add.onsubmit=async e=>{
+  e.preventDefault();
+  const d=new FormData(add),file=d.get("photo"),path=Date.now()+"."+file.name.split(".").pop();
+  if(!check(await db.storage.from("photos").upload(path,file)))return;
+  const image=db.storage.from("photos").getPublicUrl(path).data.publicUrl;
+  if(check(await db.from("products").insert({name:d.get("name"),price:+d.get("price"),sizes:d.get("sizes"),image}))){add.reset();show()}
+};
+db.auth.getSession().then(({data})=>data.session&&show());
+</script></body></html>
