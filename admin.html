@@ -1,33 +1,155 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Quicksand:wght@500;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"><title>Zelvya admin</title></head><body><main>
-<h1>Admin</h1>
-<form id="login"><input name="email" type="email" placeholder="Email" required><input name="password" type="password" placeholder="Mot de passe" required><button>Se connecter</button></form>
-<div id="app" hidden>
-<h2>Ajouter un produit</h2>
-<form id="add"><input name="name" placeholder="Nom" required><input name="price" type="number" min="1" placeholder="Prix DH" required><input name="sizes" placeholder="Tailles : S,M,L"><input name="photo" type="file" accept="image/*" required><button>Ajouter</button></form>
-<h2>Produits</h2><div id="prods"></div>
-<h2>Commandes</h2><div id="orders"></div>
-</div></main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="config.js"></script>
-<script>
-const check=({error})=>{if(error)alert(error.message);return !error};
-login.onsubmit=async e=>{e.preventDefault();if(check(await db.auth.signInWithPassword(Object.fromEntries(new FormData(login)))))show()};
-async function show(){
-  login.hidden=true;app.hidden=false;
-  const p=await db.from("products").select("*").order("id"),o=await db.from("orders").select("*").order("id",{ascending:false});
-  if(!check(p)||!check(o))return;
-  prods.innerHTML=p.data.map(x=>`<div class="row"><b>${esc(x.name)}</b><input id="pr${x.id}" type="number" value="${x.price}"><input id="sz${x.id}" value="${esc(x.sizes)}"><button onclick="save(${x.id})">Enregistrer</button><button onclick="del(${x.id})">Supprimer</button></div>`).join("");
-  orders.innerHTML=o.data.map(x=>{
-    const msg=`Salam ${x.name}, c'est Zelvya 🎀 Votre commande : ${x.product}, taille ${x.size}, ${x.price} DH, livraison gratuite. Vous confirmez ?`;
-    return `<div class="row"><b>${esc(x.product)} (${esc(x.size)}), ${x.price} DH</b><br>${esc(x.name)}, ${esc(x.phone)}<br>${esc(x.address)}, ${esc(x.city)}<br><a class="btn" target="_blank" href="https://wa.me/212${esc(x.phone.slice(1))}?text=${encodeURIComponent(msg)}">WhatsApp au client</a></div>`}).join("")||"Aucune commande.";
-}
-async function save(id){if(check(await db.from("products").update({price:+$("#pr"+id).value,sizes:$("#sz"+id).value.trim()}).eq("id",id)))alert("Enregistré")}
-async function del(id){if(confirm("Supprimer ce produit ?")&&check(await db.from("products").delete().eq("id",id)))show()}
-add.onsubmit=async e=>{
-  e.preventDefault();
-  const d=new FormData(add),file=d.get("photo"),path=Date.now()+"."+file.name.split(".").pop();
-  if(!check(await db.storage.from("photos").upload(path,file)))return;
-  const image=db.storage.from("photos").getPublicUrl(path).data.publicUrl;
-  if(check(await db.from("products").insert({name:d.get("name"),price:+d.get("price"),sizes:d.get("sizes"),image}))){add.reset();show()}
-};
-db.auth.getSession().then(({data})=>data.session&&show());
-</script></body></html>
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=3">
+  <title>Zelvya admin</title>
+</head>
+<body>
+  <main>
+    <h1>Admin</h1>
+    <form id="login">
+      <input name="email" type="email" placeholder="Email" required>
+      <input name="password" type="password" placeholder="Mot de passe" required>
+      <button>Se connecter</button>
+    </form>
+
+    <div id="app" hidden>
+      <h2>Ajouter un produit ou une couleur</h2>
+      <p>Même nom qu’un produit existant = ajoute la couleur à ce produit.</p>
+      <form id="add">
+        <input name="name" placeholder="Nom (ex : Veste Lina)" required>
+        <input name="category" list="cl" placeholder="Catégorie" required>
+        <datalist id="cl">
+          <option>Pantalons</option>
+          <option>Vestes</option>
+          <option>Jackets</option>
+          <option>Robes</option>
+        </datalist>
+        <input name="price" type="number" min="1" placeholder="Prix DH" required>
+        <input name="sizes" placeholder="Tailles : S,M,L">
+        <input name="color" placeholder="Couleur (ex : Noir)" required>
+        <input name="photos" type="file" accept="image/*" multiple required>
+        <button>Enregistrer</button>
+      </form>
+
+      <h2>Produits</h2>
+      <div id="prods"></div>
+
+      <h2>Commandes</h2>
+      <div id="orders"></div>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+  <script src="config.js"></script>
+  <script>
+    let P = [];
+    const check = ({ error }) => {
+      if (error) alert(error.message);
+      return !error;
+    };
+
+    login.onsubmit = async e => {
+      e.preventDefault();
+      if (check(await db.auth.signInWithPassword(Object.fromEntries(new FormData(login))))) {
+        show();
+      }
+    };
+
+    async function show() {
+      login.hidden = true;
+      app.hidden = false;
+      const p = await db.from("products").select("*").order("id");
+      const o = await db.from("commandes").select("*").order("id", { ascending: false });
+      if (!check(p) || !check(o)) return;
+
+      P = p.data;
+      prods.innerHTML = P.map(x => `
+        <div class="row">
+          <b>${esc(x.name)}</b>
+          <input id="ca${x.id}" value="${esc(x.category)}">
+          <input id="pr${x.id}" type="number" value="${x.price}">
+          <input id="sz${x.id}" value="${esc(x.sizes)}">
+          ${x.colors.map((c, n) => `<button onclick="delC(${x.id},${n})">Retirer ${esc(c.c)}</button>`).join("")}
+          <br>
+          <button onclick="upd(${x.id})">Enregistrer</button>
+          <button onclick="del(${x.id})">Supprimer</button>
+        </div>
+      `).join("");
+
+      orders.innerHTML = o.data.map(x => {
+        const t = x.items.map(i => `${i.name} ${i.color} ${i.size} x${i.qty}`).join(", ");
+        const m = `Salam ${x.name}, c'est Zelvya. Votre commande : ${t}. Total ${x.total} DH, livraison gratuite. Vous confirmez ?`;
+        return `
+          <div class="row">
+            ${esc(t)}<br>
+            <b>${x.total} DH</b><br>
+            ${esc(x.name)}, ${esc(x.phone)}<br>
+            ${esc(x.address)}, ${esc(x.city)}<br>
+            <a class="btn" target="_blank" href="https://wa.me/212${esc(x.phone.slice(1))}?text=${encodeURIComponent(m)}">WhatsApp au client</a>
+          </div>
+        `;
+      }).join("") || "Aucune commande.";
+    }
+
+    const set = async (id, v) => {
+      if (check(await db.from("products").update(v).eq("id", id))) show();
+    };
+    const upd = id => set(id, {
+      category: $("#ca" + id).value.trim(),
+      price: +$("#pr" + id).value,
+      sizes: $("#sz" + id).value.trim()
+    });
+    const delC = (id, n) => confirm("Retirer cette couleur ?") && set(id, {
+      colors: P.find(p => p.id === id).colors.filter((_, i) => i !== n)
+    });
+    const del = async id => {
+      if (confirm("Supprimer ?") && check(await db.from("products").delete().eq("id", id))) show();
+    };
+
+    add.onsubmit = async e => {
+      e.preventDefault();
+      const d = new FormData(add), b = add.querySelector("button"), urls = [];
+      b.disabled = true;
+      for (const [n, file] of d.getAll("photos").entries()) {
+        const path = Date.now() + "-" + n + "." + file.name.split(".").pop();
+        if (!check(await db.storage.from("photos").upload(path, file))) {
+          b.disabled = false;
+          return;
+        }
+        urls.push(db.storage.from("photos").getPublicUrl(path).data.publicUrl);
+      }
+      const name = d.get("name").trim();
+      const color = d.get("color").trim();
+      const old = P.find(p => p.name.toLowerCase() === name.toLowerCase());
+      const colors = [...(old?.colors || [])];
+      const same = colors.findIndex(c => c.c.toLowerCase() === color.toLowerCase());
+      if (same < 0) colors.push({ c: color, i: urls });
+      else colors[same] = { c: color, i: [...colors[same].i, ...urls] };
+
+      const row = {
+        name,
+        category: d.get("category").trim(),
+        price: +d.get("price"),
+        sizes: d.get("sizes").trim(),
+        colors,
+        image: colors[0].i[0]
+      };
+      const r = old
+        ? await db.from("products").update(row).eq("id", old.id)
+        : await db.from("products").insert(row);
+      b.disabled = false;
+      if (check(r)) {
+        add.reset();
+        show();
+      }
+    };
+
+    db.auth.getSession().then(({ data }) => data.session && show());
+  </script>
+</body>
+</html>
+```[cite: 5]
