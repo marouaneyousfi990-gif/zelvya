@@ -1,40 +1,102 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Quicksand:wght@500;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"><title>Zelvya</title></head><body>
-<header><h1>Zelvya</h1><p>Livraison gratuite partout au Maroc 🎀<br>Paiement à la livraison</p></header>
-<main><div id="list" class="grid">Chargement…</div></main>
-<footer><a class="btn" id="wa">WhatsApp</a><a class="btn" id="ig">Instagram</a></footer>
-<dialog id="dlg"><form id="f">
-<h2 id="t"></h2>
-<select name="size" required></select>
-<input name="name" placeholder="Nom complet" required>
-<input name="city" placeholder="Ville" required>
-<input name="address" placeholder="Adresse" required>
-<input name="phone" type="tel" placeholder="Téléphone (06… / 07…)" pattern="0[5-7][0-9]{8}" required>
-<button>Commander</button><button type="button" onclick="dlg.close()">Fermer</button>
-</form><div id="ok" hidden><h2>Commande enregistrée 💕</h2><a class="btn" id="send" target="_blank">Confirmer sur WhatsApp</a><button onclick="dlg.close()">Fermer</button></div></dialog>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="config.js"></script>
-<script>
-let items=[],cur;
-$("#wa").href="https://wa.me/"+CONFIG.WHATSAPP;
-$("#ig").href="https://instagram.com/"+CONFIG.INSTAGRAM;
-db.from("products").select("*").order("id",{ascending:false}).then(({data,error})=>{
-  items=data||[];
-  $("#list").innerHTML=error?"Erreur de chargement, actualisez la page.":items.map(p=>`<div class="p"><img src="${esc(p.image)}" alt="${esc(p.name)}"><h3>${esc(p.name)}</h3><p>${p.price} DH</p>${p.sizes?`<button onclick="order(${p.id})">Commander</button>`:"<p>Épuisé</p>"}</div>`).join("")||"Bientôt disponible 🎀";
-});
-function order(id){
-  cur=items.find(p=>p.id===id);
-  f.reset();f.hidden=false;ok.hidden=true;
-  $("#t").textContent=cur.name+", "+cur.price+" DH";
-  f.elements.size.innerHTML='<option value="">Choisir la taille</option>'+cur.sizes.split(",").map(s=>`<option>${esc(s.trim())}</option>`).join("");
-  dlg.showModal();
-}
-f.onsubmit=async e=>{
-  e.preventDefault();
-  const o=Object.fromEntries(new FormData(f)),btn=f.querySelector("button");
-  btn.disabled=true;
-  const {error}=await db.from("orders").insert({...o,product_id:cur.id});
-  btn.disabled=false;
-  if(error)return alert("Commande non envoyée, réessayez.");
-  send.href="https://wa.me/"+CONFIG.WHATSAPP+"?text="+encodeURIComponent(`Salam Zelvya, je confirme ma commande :\n${cur.name}, taille ${o.size}, ${cur.price} DH\n${o.name}, ${o.phone}\n${o.address}, ${o.city}`);
-  f.hidden=true;ok.hidden=false;
-};
-</script></body></html>
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=2">
+  <title>Zelvya</title>
+</head>
+<body>
+  <div class="awning"></div>
+  <div class="scallop"></div>
+
+  <header>
+    <h1>Zelvya</h1>
+    <p>Ton dressing de rêve, livré chez toi 🎀</p>
+    <a class="btn" href="#list">Voir la collection</a>
+  </header>
+
+  <div class="ribbon" aria-label="Livraison gratuite, paiement à la livraison">
+    <span id="r"></span>
+  </div>
+
+  <main>
+    <h2>La collection</h2>
+    <div id="list" class="grid">Chargement…</div>
+  </main>
+
+  <footer>
+    <h2>Une question ?</h2>
+    <a class="btn" id="wa">WhatsApp</a>
+    <a class="btn" id="ig">Instagram</a>
+  </footer>
+
+  <dialog id="dlg">
+    <form id="f">
+      <h2 id="t"></h2>
+      <select name="size" required></select>
+      <input name="name" placeholder="Nom complet" required>
+      <input name="city" placeholder="Ville" required>
+      <input name="address" placeholder="Adresse" required>
+      <input name="phone" type="tel" placeholder="Téléphone (06… / 07…)" pattern="0[5-7][0-9]{8}" required>
+      <button>Commander</button>
+      <button type="button" onclick="dlg.close()">Fermer</button>
+    </form>
+    <div id="ok" hidden>
+      <h2>Commande enregistrée 💕</h2>
+      <a class="btn" id="send" target="_blank">Confirmer sur WhatsApp</a>
+      <button onclick="dlg.close()">Fermer</button>
+    </div>
+  </dialog>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+  <script src="config.js"></script>
+  <script>
+    let items = [], cur;
+    $("#r").textContent = "Livraison gratuite partout au Maroc ♡ Paiement à la livraison ♡ ".repeat(8);
+    $("#wa").href = "https://wa.me/" + CONFIG.WHATSAPP;
+    $("#ig").href = "https://instagram.com/" + CONFIG.INSTAGRAM;
+
+    db.from("products").select("*").order("id", { ascending: false }).then(({ data, error }) => {
+      items = data || [];
+      $("#list").innerHTML = error
+        ? "Erreur de chargement, actualisez la page."
+        : items.map(p => `
+            <div class="p">
+              <img src="${esc(p.image)}" alt="${esc(p.name)}">
+              <span class="tag">${p.price} DH</span>
+              <h3>${esc(p.name)}</h3>
+              ${p.sizes ? `<button onclick="order(${p.id})">Je le veux ♡</button>` : "<p>Épuisé</p>"}
+            </div>
+          `).join("") || "Bientôt disponible 🎀";
+    });
+
+    function order(id) {
+      cur = items.find(p => p.id === id);
+      f.reset();
+      f.hidden = false;
+      ok.hidden = true;
+      $("#t").textContent = cur.name + ", " + cur.price + " DH";
+      f.elements.size.innerHTML = '<option value="">Choisir la taille</option>' +
+        cur.sizes.split(",").map(s => `<option>${esc(s.trim())}</option>`).join("");
+      dlg.showModal();
+    }
+
+    f.onsubmit = async e => {
+      e.preventDefault();
+      const o = Object.fromEntries(new FormData(f)), btn = f.querySelector("button");
+      btn.disabled = true;
+      const { error } = await db.from("orders").insert({ ...o, product_id: cur.id });
+      btn.disabled = false;
+      if (error) return alert("Commande non envoyée, réessayez.");
+      send.href = "https://wa.me/" + CONFIG.WHATSAPP + "?text=" + encodeURIComponent(
+        `Salam Zelvya, je confirme ma commande :\n${cur.name}, taille ${o.size}, ${cur.price} DH\n${o.name}, ${o.phone}\n${o.address}, ${o.city}`
+      );
+      f.hidden = true;
+      ok.hidden = false;
+    };
+  </script>
+</body>
+</html>
+```[cite: 2]
