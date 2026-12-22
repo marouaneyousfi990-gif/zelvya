@@ -4,14 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="style.css?v=4">
   <title>Zelvya</title>
 </head>
 <body>
   <div class="top">Livraison gratuite partout au Maroc, paiement à la livraison</div>
 
   <header>
-    <h1 class="logo">Zelvya</h1>
+    <a href="#" style="text-decoration:none">
+      <h1 class="logo">Zelvya</h1>
+    </a>
     <input id="q" type="search" placeholder="Rechercher un article…">
     <button id="cartb">Panier (0)</button>
   </header>
@@ -19,25 +21,27 @@
   <nav id="cats"></nav>
 
   <main>
-    <section class="hero">
-      <div>
-        <h2>Nouvelle collection</h2>
-        <p>Des pièces douces et féminines pour tous les jours.</p>
-        <a class="btn" href="#list">Découvrir</a>
-      </div>
-      <img id="hero" alt="" hidden>
-    </section>
+    <div id="home">
+      <section class="hero">
+        <div>
+          <h2>Nouvelle collection</h2>
+          <p>Des pièces douces et féminines pour tous les jours.</p>
+          <a class="btn" href="#list">Découvrir</a>
+        </div>
+        <img id="hero" alt="" hidden>
+      </section>
 
-    <div class="perks">
-      <p><b>Livraison gratuite</b><br>Dans tout le Maroc</p>
-      <p><b>Paiement à la livraison</b><br>Payez à la réception</p>
-      <p><b>Besoin d’aide ?</b><br><a id="wa">WhatsApp</a> et <a id="ig">Instagram</a></p>
+      <div class="perks">
+        <p><b>Livraison gratuite</b><br>Dans tout le Maroc</p>
+        <p><b>Paiement à la livraison</b><br>Payez à la réception</p>
+        <p><b>Besoin d’aide ?</b><br><a id="wa">WhatsApp</a> et <a id="ig">Instagram</a></p>
+      </div>
+
+      <div id="list" class="grid">Chargement…</div>
     </div>
 
-    <div id="list" class="grid">Chargement…</div>
+    <section id="pp" hidden></section>
   </main>
-
-  <dialog id="pd"></dialog>
 
   <dialog id="cd">
     <h2>Mon panier</h2>
@@ -59,7 +63,21 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
   <script src="config.js"></script>
   <script>
-    let items = [], cart = [], cat = "Tout", cur, ci, size;
+    let items = [], cart = [], cat = "Tout", cur, ci, pick;
+
+    const pr = p => p.promo && p.discount ? Math.round(p.price * (100 - p.discount) / 100) : p.price;
+    const tag = p => pr(p) < p.price
+      ? `<b>${pr(p)} DH</b> <s>${p.price} DH</s> <span class="off">-${p.discount}%</span>`
+      : `<b>${p.price} DH</b>`;
+    const card = p => `
+      <button class="p" onclick="openP(${p.id})">
+        <img src="${esc(cols(p)[0].i[0])}" alt="">
+        <div>${esc(p.name)}</div>
+        ${tag(p)}<br>
+        <small>${esc(cols(p).map(x => x.c).filter(Boolean).join(", "))}<br>${esc(p.sizes || "Épuisé")}</small>
+      </button>
+    `;
+
     try { cart = JSON.parse(localStorage.zcart) || [] } catch (e) {}
     $("#wa").href = "https://wa.me/" + CONFIG.WHATSAPP;
     $("#ig").href = "https://instagram.com/" + CONFIG.INSTAGRAM;
@@ -69,14 +87,7 @@
 
     function grid() {
       const l = items.filter(p => (cat === "Tout" || p.category === cat) && norm(p.name + " " + p.category).includes(norm(q.value)));
-      list.innerHTML = l.map(p => `
-        <button class="p" onclick="openP(${p.id})">
-          <img src="${esc(cols(p)[0].i[0])}" alt="">
-          <div>${esc(p.name)}</div>
-          <b>${p.price} DH</b><br>
-          <small>${esc(cols(p).map(x => x.c).filter(Boolean).join(", "))}<br>${esc(p.sizes || "Épuisé")}</small>
-        </button>
-      `).join("") || "Aucun article trouvé.";
+      list.innerHTML = l.map(card).join("") || "Aucun article trouvé.";
     }
 
     function menu() {
@@ -85,41 +96,90 @@
       cats.onclick = e => {
         if (e.target.dataset.i) {
           cat = c[e.target.dataset.i];
+          location.hash = "";
           menu();
           grid();
         }
       };
     }
 
-    q.oninput = grid;
+    q.oninput = () => {
+      if (cur) location.hash = "";
+      grid();
+    };
 
     function openP(id) {
-      cur = items.find(p => p.id === id);
-      ci = 0;
-      size = "";
-      view(0);
-      pd.showModal();
+      location.hash = "p=" + id;
     }
 
-    function view(img) {
-      const c = cols(cur)[ci];
-      pd.innerHTML = `
-        <img id="big" src="${esc(c.i[img])}" alt="">
-        <div class="thumbs">${c.i.map((u, n) => `<img src="${esc(u)}" alt="" onclick="big.src=this.src">`).join("")}</div>
-        <h2>${esc(cur.name)}, ${cur.price} DH</h2>
-        <div>${cols(cur).map((x, n) => x.c ? `<button class="chip ${n === ci ? "on" : ""}" onclick="ci=${n};view(0)">${esc(x.c)}</button>` : "").join("")}</div>
-        <div>${(cur.sizes || "").split(",").filter(Boolean).map(s => `<button class="chip ${s.trim() === size ? "on" : ""}" data-s="${esc(s.trim())}" onclick="size=this.dataset.s;view(0)">${esc(s)}</button>`).join("")}</div>
-        <input id="qty" type="number" min="1" max="20" value="1" aria-label="Quantité">
-        ${cur.sizes ? `<button onclick="add()">Ajouter au panier</button>` : "<p>Épuisé</p>"}
-        <button onclick="pd.close()">Fermer</button>
+    function route() {
+      cur = location.hash.startsWith("#p=") && items.find(p => p.id === +location.hash.slice(3));
+      home.hidden = !!cur;
+      pp.hidden = !cur;
+      if (cur) {
+        ci = 0;
+        pick = [{ c: 0, s: "" }];
+        view();
+        scrollTo(0, 0);
+      }
+    }
+
+    onhashchange = route;
+
+    function setC(n) {
+      ci = n;
+      if (pick.length === 1) pick[0].c = n;
+      view();
+    }
+
+    function count(d) {
+      if (d > 0 && pick.length < 10) pick.push({ c: ci, s: "" });
+      if (d < 0 && pick.length > 1) pick.pop();
+      view();
+    }
+
+    function view() {
+      const C = cols(cur), sizes = (cur.sizes || "").split(",").map(x => x.trim()).filter(Boolean);
+      const more = items.filter(p => p.id !== cur.id).sort((a, b) => (b.category === cur.category) - (a.category === cur.category)).slice(0, 4);
+      pp.innerHTML = `
+        <a href="#">← Retour à la boutique</a>
+        <div class="pdp">
+          <div>
+            <img id="big" src="${esc(C[ci].i[0])}" alt="">
+            <div class="thumbs">${C[ci].i.map(u => `<img src="${esc(u)}" alt="" onclick="big.src=this.src">`).join("")}</div>
+          </div>
+          <div>
+            <h2>${esc(cur.name)}</h2>
+            <p>${tag(cur)}</p>
+            <div>${C.map((x, n) => x.c ? `<button class="chip ${n === ci ? "on" : ""}" onclick="setC(${n})">${esc(x.c)}</button>` : "").join("")}</div>
+            ${sizes.length ? pick.map((x, n) => `
+              <div class="row">
+                Pièce ${n + 1}
+                <select aria-label="Couleur" onchange="pick[${n}].c=ci=+this.value;view()">
+                  ${C.map((c, i) => `<option value="${i}" ${i === x.c ? "selected" : ""}>${esc(c.c || "Couleur unique")}</option>`).join("")}
+                </select>
+                <select aria-label="Taille" onchange="pick[${n}].s=this.value">
+                  <option value="">Choisir la taille</option>
+                  ${sizes.map(t => `<option ${t === x.s ? "selected" : ""}>${esc(t)}</option>`).join("")}
+                </select>
+              </div>
+            `).join("") + `
+              <p>Quantité : <button onclick="count(-1)">−</button> ${pick.length} <button onclick="count(1)">+</button></p>
+              <button onclick="add()">Ajouter au panier</button>
+            ` : "<p>Épuisé</p>"}
+          </div>
+        </div>
+        <h2>Vous aimerez aussi</h2>
+        <div class="grid">${more.map(card).join("")}</div>
       `;
     }
 
     function add() {
-      if (!size) return alert("Choisissez une taille.");
-      cart.push({ id: cur.id, color: cols(cur)[ci].c, size, qty: Math.min(20, Math.max(1, parseInt(qty.value) || 1)) });
+      if (pick.some(x => !x.s)) return alert("Choisissez la taille de chaque pièce.");
+      if (cart.length + pick.length > 30) return alert("Maximum 30 pièces par commande.");
+      pick.forEach(x => cart.push({ id: cur.id, color: cols(cur)[x.c].c, size: x.s, qty: 1 }));
       save();
-      pd.close();
+      cartb.click();
     }
 
     function save() {
@@ -129,22 +189,26 @@
       lines.innerHTML = cart.map((x, n) => {
         const p = items.find(p => p.id === x.id);
         if (!p) return "";
-        t += p.price * x.qty;
-        return `<div class="row">${esc(p.name)} (${esc(x.color)} ${esc(x.size)}) × ${x.qty}: ${p.price * x.qty} DH <button onclick="cart.splice(${n},1);save()">Retirer</button></div>`;
+        t += pr(p) * x.qty;
+        return `<div class="row">${esc(p.name)} (${esc(x.color)} ${esc(x.size)}) × ${x.qty}: ${pr(p) * x.qty} DH <button onclick="cart.splice(${n},1);save()">Retirer</button></div>`;
       }).join("") + (cart.length ? `<h2>Total : ${t} DH</h2>` : "<p>Votre panier est vide.</p>");
       f.hidden = !cart.length;
     }
 
-    cartb.onclick = () => { ok.hidden = true; save(); cd.showModal() };
+    cartb.onclick = () => {
+      ok.hidden = true;
+      save();
+      cd.showModal();
+    };
 
     f.onsubmit = async e => {
       e.preventDefault();
       const o = Object.fromEntries(new FormData(f)), b = f.querySelector("button");
       const txt = cart.map(x => {
         const p = items.find(p => p.id === x.id);
-        return `- ${p.name} ${x.color} ${x.size} x${x.qty} (${p.price * x.qty} DH)`;
+        return `- ${p.name} ${x.color} ${x.size} x${x.qty} (${pr(p) * x.qty} DH)`;
       }).join("\n");
-      const total = cart.reduce((t, x) => t + items.find(p => p.id === x.id).price * x.qty, 0);
+      const total = cart.reduce((t, x) => t + pr(items.find(p => p.id === x.id)) * x.qty, 0);
       b.disabled = true;
       const { error } = await db.from("commandes").insert({ ...o, items: cart });
       b.disabled = false;
@@ -166,8 +230,8 @@
       menu();
       grid();
       save();
+      route();
     });
   </script>
 </body>
 </html>
-```[cite: 4]
