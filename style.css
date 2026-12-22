@@ -749,3 +749,93 @@ footer {
     transition: none !important;
   }
 }
+
+/* soie et pétales */
+.intro {
+  position: relative;
+  background: url(silk.jpg) center/cover;
+}
+
+.intro video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.intro p {
+  position: absolute;
+  bottom: 80px;
+  color: #7a3a4a;
+}
+
+@media (orientation: portrait) {
+  .intro video {
+    height: auto;
+    aspect-ratio: 16/9;
+    mask-image: linear-gradient(transparent, #000 15%, #000 85%, transparent);
+  }
+}
+
+body.silk {
+  background: url(silk.jpg) center/cover fixed #ecd0c4;
+}
+
+.silk .pdp {
+  background: #fff6f3cc;
+  backdrop-filter: blur(8px);
+  padding: 16px;
+  border-radius: 200px 200px 30px 30px;
+}
+
+.silk #big.swap {
+  animation: swap .9s cubic-bezier(.2, .8, .2, 1);
+}
+
+@keyframes swap {
+  from {
+    opacity: 0;
+    translate: 90px 0;
+    rotate: 8deg;
+    scale: .8;
+    filter: blur(8px);
+  }
+}
+
+.petals {
+  display: none;
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+  overflow: hidden;
+}
+
+.silk .petals {
+  display: block;
+}
+
+.petals i {
+  position: absolute;
+  top: -30px;
+  width: 14px;
+  height: 18px;
+  border-radius: 80% 10%;
+  background: linear-gradient(135deg, #ffd2dc, #e98fa6);
+  animation: fall linear infinite;
+}
+
+@keyframes fall {
+  to {
+    translate: 90px 110vh;
+    rotate: 540deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+  }
+  .petals {
+    display: none !important;
+  }
+}
