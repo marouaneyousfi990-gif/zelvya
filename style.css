@@ -214,4 +214,23 @@ dialog::backdrop {
     height: 300px;
   }
 }
-```[cite: 6]
+
+.pdp {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin: 14px 0 36px;
+}
+
+.off {
+  background: var(--rose);
+  color: #fff;
+  padding: 2px 8px;
+  font-size: .8rem;
+}
+
+@media (max-width: 700px) {
+  .pdp {
+    grid-template-columns: 1fr;
+  }
+}
