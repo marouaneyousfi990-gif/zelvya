@@ -688,3 +688,64 @@ footer {
     font-size: 1.6rem;
   }
 }
+
+/* landing page produit */
+#pp > a {
+  display: inline-block;
+  animation: left .6s both;
+}
+
+.pdp > div:first-child {
+  animation: left .9s cubic-bezier(.2, .8, .2, 1) both;
+}
+
+#big {
+  border-radius: 180px 180px 24px 24px;
+}
+
+.pdp > div:last-child > * {
+  animation: up .7s both;
+}
+
+.pdp > div:last-child > :nth-child(2) {
+  animation-delay: .12s;
+}
+
+.pdp > div:last-child > :nth-child(3) {
+  animation-delay: .24s;
+}
+
+.pdp > div:last-child > :nth-child(n+4) {
+  animation-delay: .36s;
+}
+
+.thumbs img {
+  border-radius: 30px;
+  transition: scale .25s;
+}
+
+.thumbs img:hover {
+  scale: 1.12;
+}
+
+#pp button {
+  transition: scale .2s;
+}
+
+#pp button:active {
+  scale: .92;
+}
+
+@keyframes left {
+  from {
+    opacity: 0;
+    translate: -60px 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
