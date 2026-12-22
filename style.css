@@ -234,3 +234,132 @@ dialog::backdrop {
     grid-template-columns: 1fr;
   }
 }
+
+.cine {
+  position: relative;
+  min-height: 78vh;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  background: linear-gradient(120deg, #5c1733, #d4638a);
+  color: #fff;
+  border-radius: 24px;
+}
+
+.cine > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: zoom 14s ease-in-out infinite alternate;
+}
+
+.cine:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #3d0c20cc, #3d0c2022);
+}
+
+.cine div {
+  position: relative;
+  z-index: 1;
+  padding: 8vw;
+  animation: up 1.2s both;
+}
+
+.cine h2, .word {
+  font-family: 'Great Vibes', cursive;
+  font-weight: 400;
+}
+
+.cine h2 {
+  font-size: clamp(5rem, 20vw, 11rem);
+  line-height: 1;
+  color: #ffe3ec;
+}
+
+.stage {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 1fr 1.2fr 90px;
+  gap: 16px;
+  align-items: center;
+  min-height: 460px;
+  margin-top: 18px;
+  padding: 28px;
+  border-radius: 24px;
+  color: #fff;
+  transition: background .8s;
+}
+
+.stage b, .stage h2 {
+  color: #fff;
+}
+
+.word {
+  position: absolute;
+  top: 0;
+  left: 30%;
+  font-size: clamp(6rem, 22vw, 14rem);
+  opacity: .18;
+  pointer-events: none;
+}
+
+.info, .stage img {
+  position: relative;
+}
+
+.main {
+  width: 100%;
+  height: 420px;
+  object-fit: contain;
+  filter: drop-shadow(0 22px 20px #0007);
+  animation: up .8s both;
+}
+
+.side img {
+  width: 80px;
+  height: 100px;
+  object-fit: cover;
+  border-radius: 40px;
+  filter: blur(2px);
+  opacity: .7;
+  margin: 8px 0;
+  cursor: pointer;
+}
+
+@keyframes zoom {
+  to {
+    transform: scale(1.14);
+  }
+}
+
+@keyframes up {
+  from {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+}
+
+@media (max-width: 700px) {
+  .stage {
+    grid-template-columns: 1fr;
+  }
+  .side {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+  }
+  .main {
+    height: 340px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+  }
+}
