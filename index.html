@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=4">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@400;500&family=Great+Vibes&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=5">
   <title>Zelvya</title>
 </head>
 <body>
@@ -22,14 +22,17 @@
 
   <main>
     <div id="home">
-      <section class="hero">
+      <section class="cine">
+        <img id="hero" alt="" hidden>
         <div>
-          <h2>Nouvelle collection</h2>
-          <p>Des pièces douces et féminines pour tous les jours.</p>
+          <small>NOUVELLE COLLECTION</small>
+          <h2>Zelvya</h2>
+          <p>Douce, chic, toi. ♡</p>
           <a class="btn" href="#list">Découvrir</a>
         </div>
-        <img id="hero" alt="" hidden>
       </section>
+
+      <section id="stage" class="stage" hidden></section>
 
       <div class="perks">
         <p><b>Livraison gratuite</b><br>Dans tout le Maroc</p>
@@ -107,6 +110,63 @@
       if (cur) location.hash = "";
       grid();
     };
+
+    const tones = {
+      noir: "#2b2226",
+      blanc: "#b9a596",
+      rose: "#d4638a",
+      rouge: "#a92d42",
+      bleu: "#5b6c98",
+      vert: "#5d8a72",
+      beige: "#b08d6a",
+      marron: "#7a5140",
+      gris: "#77737a",
+      violet: "#80609a",
+      jaune: "#b98a22"
+    };
+
+    let timer;
+    function showcase() {
+      const p = items.find(p => cols(p).length > 1) || items[0];
+      if (!p) return;
+      const C = cols(p);
+      let k = 0;
+
+      const draw = () => {
+        const c = C[k];
+        stage.style.background = tones[norm(c.c).split(" ")[0]] || "#a8325e";
+        stage.innerHTML = `
+          <span class="word">Zelvya</span>
+          <div class="info">
+            <h2>${esc(p.name)}</h2>
+            ${tag(p)}<br>
+            ${C.map((x, n) => x.c ? `<button class="chip ${n === k ? "on" : ""}" data-k="${n}">${esc(x.c)}</button>` : "").join("")}<br>
+            <button onclick="openP(${p.id})">Je le veux ♡</button>
+          </div>
+          <img class="main" src="${esc(c.i[0])}" alt="${esc(p.name)}">
+          <div class="side">
+            ${C.map((x, n) => n === k ? "" : `<img src="${esc(x.i[0])}" alt="${esc(x.c)}" data-k="${n}">`).join("")}
+          </div>
+        `;
+      };
+
+      stage.onclick = e => {
+        if (e.target.dataset.k) {
+          clearInterval(timer);
+          k = +e.target.dataset.k;
+          draw();
+        }
+      };
+
+      stage.hidden = false;
+      draw();
+      if (C.length > 1 && !matchMedia("(prefers-reduced-motion:reduce)").matches) {
+        timer = setInterval(() => {
+          k = (k + 1) % C.length;
+          draw();
+        }, 3500);
+      }
+    }
 
     function openP(id) {
       location.hash = "p=" + id;
@@ -230,6 +290,7 @@
       menu();
       grid();
       save();
+      showcase();
       route();
     });
   </script>
