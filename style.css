@@ -16,6 +16,17 @@ body {
   background: var(--accent) radial-gradient(#ffffff1c 1.5px, transparent 2px) 0 0 / 26px 26px;
   transition: background-color 1s;
 }
+/* animation jdida dyal Zelvya */
+.brand span{animation:none}
+.brand{animation:write 6s ease-in-out infinite}
+@keyframes write{
+  0%{clip-path:inset(-20% 100% -20% 0);filter:blur(8px);opacity:0}
+  10%{opacity:1}
+  40%{clip-path:inset(-20% -10% -20% 0);filter:blur(0)}
+  85%{clip-path:inset(-20% -10% -20% 0);opacity:1}
+  100%{clip-path:inset(-20% -10% -20% 0);opacity:0}
+}
+@media(prefers-reduced-motion:reduce){.brand{animation:none}}
 
 h2 {
   font: 400 clamp(1.7rem, 5vw, 3.6rem)/1.1 'Cinzel Decorative', serif;
