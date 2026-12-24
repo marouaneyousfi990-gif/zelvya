@@ -839,3 +839,59 @@ body.silk {
     display: none !important;
   }
 }
+
+/* palette rose poudré, champagne, prune */
+:root {
+  --beige: #fbf1ec;
+  --sand: #f1d9d2;
+  --rose: #8e4a6b;
+  --ink: #4a2438;
+  --accent: #b9768c;
+}
+
+body {
+  background: var(--beige);
+}
+
+.title {
+  text-align: center;
+  font: 400 clamp(2.6rem, 9vw, 4.5rem) 'Great Vibes', cursive;
+  color: var(--rose);
+  margin: 36px 0 8px;
+}
+
+#list.grid {
+  max-width: 1060px;
+  margin: auto;
+  padding: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 30px 18px;
+}
+
+#list .none {
+  grid-column: 1/-1;
+}
+
+.grid .p {
+  background: #fff;
+  border: 1px solid var(--sand);
+  border-radius: 160px 160px 22px 22px;
+  padding: 8px 8px 14px;
+  text-align: center;
+  color: var(--ink);
+  box-shadow: 0 10px 24px #8e4a6b22;
+  transition: translate .25s;
+  animation: up .7s both;
+}
+
+.grid .p:hover {
+  translate: 0 -8px;
+}
+
+.grid .p img {
+  border-radius: 150px 150px 14px 14px;
+}
+
+footer {
+  background: var(--sand);
+}
