@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@400;500&family=Great+Vibes&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=9">
+  <link rel="stylesheet" href="style.css?v=10">
   <title>Zelvya</title>
 </head>
 <body>
@@ -19,11 +19,12 @@
   <main>
     <div id="home">
       <section class="intro">
-        <video src="intro.mp4" poster="silk.jpg" autoplay muted playsinline aria-label="Zelvya"></video>
+        <video src="intro.mp4" poster="silk.jpg" autoplay loop muted playsinline aria-label="Zelvya"></video>
         <p>Scroll ↓</p>
       </section>
 
-      <div id="list">Chargement…</div>
+      <h2 class="title">🎀 La collection 🎀</h2>
+      <div id="list" class="grid">Chargement…</div>
 
       <footer>
         Livraison gratuite partout au Maroc, paiement à la livraison<br>
@@ -78,18 +79,7 @@
 
     function grid() {
       const l = items.filter(p => (cat === "Tout" || p.category === cat) && norm(p.name + " " + p.category).includes(norm(q.value)));
-      list.innerHTML = l.map(p => `
-        <section class="stage slide" data-id="${p.id}">
-          <span class="word">Zelvya</span>
-          <div class="info"></div>
-          ${cols(p).map((x, n) => `<img class="it" loading="lazy" src="${esc(x.i[0])}" alt="${esc(p.name + " " + x.c)}" data-k="${n}">`).join("")}
-        </section>
-      `).join("") || `<p class="none">Aucun article trouvé.</p>`;
-      io.disconnect();
-      list.querySelectorAll(".slide").forEach(sec => {
-        draw(sec, 0);
-        io.observe(sec);
-      });
+      list.innerHTML = l.map(card).join("") || `<p class="none">Aucun article trouvé.</p>`;
     }
 
     function menu() {
@@ -128,33 +118,6 @@
       jaune: "#a87c16"
     };
 
-    const accent = c => document.documentElement.style.setProperty("--accent", c);
-    const io = new IntersectionObserver(l => l.forEach(e => {
-      e.target.classList.toggle("in", e.isIntersecting);
-      if (e.isIntersecting) accent(e.target.dataset.c);
-    }), { threshold: .55 });
-
-    function draw(sec, k) {
-      const p = items.find(p => p.id === +sec.dataset.id), C = cols(p);
-      sec.dataset.c = sec.style.backgroundColor = tones[norm(C[k].c).split(" ")[0]] || "#a8325e";
-      sec.querySelectorAll(".it").forEach((im, n) => im.dataset.pos = Math.min((n - k + C.length) % C.length, 3));
-      sec.querySelector(".info").innerHTML = `
-        <small>${esc(p.category)}</small>
-        <h2>${esc(p.name)}</h2>
-        ${tag(p)}<br>
-        ${C.map((x, n) => x.c ? `<button class="chip ${n === k ? "on" : ""}" data-k="${n}">${esc(x.c)}</button>` : "").join("")}<br>
-        <button class="want" onclick="openP(${p.id})">${p.sizes ? "Je le veux ♡" : "Épuisé"}</button>
-      `;
-    }
-
-    list.onclick = e => {
-      const sec = e.target.closest(".slide");
-      if (sec && e.target.dataset.k) {
-        draw(sec, +e.target.dataset.k);
-        accent(sec.dataset.c);
-      }
-    };
-
     function openP(id) {
       location.hash = "p=" + id;
     }
@@ -163,7 +126,6 @@
       cur = location.hash.startsWith("#p=") && items.find(p => p.id === +location.hash.slice(3));
       home.hidden = !!cur;
       pp.hidden = !cur;
-      if (cur) accent("#a8325e");
       document.body.classList.toggle("silk", !!cur);
       if (cur) {
         ci = 0;
@@ -227,7 +189,6 @@
         big.classList.add("swap");
         last = ci;
       }
-      accent(tones[norm(C[ci].c).split(" ")[0]] || "#a8325e");
     }
 
     function add() {
