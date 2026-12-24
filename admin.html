@@ -3,13 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=3">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=20">
   <title>Zelvya admin</title>
 </head>
-<body>
+<body class="admin">
   <main>
     <h1>Admin</h1>
+
     <form id="login">
       <input name="email" type="email" placeholder="Email" required>
       <input name="password" type="password" placeholder="Mot de passe" required>
@@ -19,6 +20,7 @@
     <div id="app" hidden>
       <h2>Ajouter un produit ou une couleur</h2>
       <p>Même nom qu’un produit existant = ajoute la couleur à ce produit.</p>
+
       <form id="add">
         <input name="name" placeholder="Nom (ex : Veste Lina)" required>
         <input name="category" list="cl" placeholder="Catégorie" required>
@@ -47,6 +49,7 @@
   <script src="config.js"></script>
   <script>
     let P = [];
+
     const check = ({ error }) => {
       if (error) alert(error.message);
       return !error;
@@ -62,21 +65,25 @@
     async function show() {
       login.hidden = true;
       app.hidden = false;
+
       const p = await db.from("products").select("*").order("id");
       const o = await db.from("commandes").select("*").order("id", { ascending: false });
       if (!check(p) || !check(o)) return;
 
       P = p.data;
+
       prods.innerHTML = P.map(x => `
         <div class="row">
           <b>${esc(x.name)}</b>
           <input id="ca${x.id}" value="${esc(x.category)}">
           <input id="pr${x.id}" type="number" value="${x.price}">
           <input id="sz${x.id}" value="${esc(x.sizes)}">
-          Remise %<input id="di${x.id}" type="number" min="0" max="90" value="${x.discount}">
-          <label><input id="on${x.id}" type="checkbox" style="width:auto" ${x.promo ? "checked" : ""}> Promo active</label><br>
-          ${x.colors.map((c, n) => `<button onclick="delC(${x.id},${n})">Retirer ${esc(c.c)}</button>`).join("")}
-          <br>
+          Remise %
+          <input id="di${x.id}" type="number" min="0" max="90" value="${x.discount}">
+          <label>
+            <input id="on${x.id}" type="checkbox" style="width:auto" ${x.promo ? "checked" : ""}> Promo active
+          </label><br>
+          ${x.colors.map((c, n) => `<button onclick="delC(${x.id},${n})">Retirer ${esc(c.c)}</button>`).join("")}<br>
           <button onclick="upd(${x.id})">Enregistrer</button>
           <button onclick="del(${x.id})">Supprimer</button>
         </div>
@@ -100,6 +107,7 @@
     const set = async (id, v) => {
       if (check(await db.from("products").update(v).eq("id", id))) show();
     };
+
     const upd = id => set(id, {
       category: $("#ca" + id).value.trim(),
       price: +$("#pr" + id).value,
@@ -107,16 +115,21 @@
       discount: +$("#di" + id).value,
       promo: $("#on" + id).checked
     });
-    const delC = (id, n) => confirm("Retirer cette couleur ?") && set(id, {
-      colors: P.find(p => p.id === id).colors.filter((_, i) => i !== n)
-    });
+
+    const delC = (id, n) =>
+      confirm("Retirer cette couleur ?") &&
+      set(id, { colors: P.find(p => p.id === id).colors.filter((_, i) => i !== n) });
+
     const del = async id => {
       if (confirm("Supprimer ?") && check(await db.from("products").delete().eq("id", id))) show();
     };
 
     add.onsubmit = async e => {
       e.preventDefault();
-      const d = new FormData(add), b = add.querySelector("button"), urls = [];
+      const d = new FormData(add);
+      const b = add.querySelector("button");
+      const urls = [];
+
       b.disabled = true;
       for (const [n, file] of d.getAll("photos").entries()) {
         const path = Date.now() + "-" + n + "." + file.name.split(".").pop();
@@ -126,13 +139,18 @@
         }
         urls.push(db.storage.from("photos").getPublicUrl(path).data.publicUrl);
       }
+
       const name = d.get("name").trim();
       const color = d.get("color").trim();
       const old = P.find(p => p.name.toLowerCase() === name.toLowerCase());
       const colors = [...(old?.colors || [])];
       const same = colors.findIndex(c => c.c.toLowerCase() === color.toLowerCase());
-      if (same < 0) colors.push({ c: color, i: urls });
-      else colors[same] = { c: color, i: [...colors[same].i, ...urls] };
+
+      if (same < 0) {
+        colors.push({ c: color, i: urls });
+      } else {
+        colors[same] = { c: color, i: [...colors[same].i, ...urls] };
+      }
 
       const row = {
         name,
@@ -142,9 +160,11 @@
         colors,
         image: colors[0].i[0]
       };
+
       const r = old
         ? await db.from("products").update(row).eq("id", old.id)
         : await db.from("products").insert(row);
+
       b.disabled = false;
       if (check(r)) {
         add.reset();
