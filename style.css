@@ -519,15 +519,4 @@ footer, .none {
 .a {
   background: #5c0d31;
   color: #fff;
-/* animation jdida dyal Zelvya */
-.brand span{animation:none}
-.brand{animation:write 6s ease-in-out infinite}
-@keyframes write{
-  0%{clip-path:inset(-20% 100% -20% 0);filter:blur(8px);opacity:0}
-  10%{opacity:1}
-  40%{clip-path:inset(-20% -10% -20% 0);filter:blur(0)}
-  85%{clip-path:inset(-20% -10% -20% 0);opacity:1}
-  100%{clip-path:inset(-20% -10% -20% 0);opacity:0}
-}
-@media(prefers-reduced-motion:reduce){.brand{animation:none}}
 }
