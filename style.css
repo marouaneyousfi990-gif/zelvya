@@ -16,17 +16,6 @@ body {
   background: var(--accent) radial-gradient(#ffffff1c 1.5px, transparent 2px) 0 0 / 26px 26px;
   transition: background-color 1s;
 }
-/* animation jdida dyal Zelvya */
-.brand span{animation:none}
-.brand{animation:write 6s ease-in-out infinite}
-@keyframes write{
-  0%{clip-path:inset(-20% 100% -20% 0);filter:blur(8px);opacity:0}
-  10%{opacity:1}
-  40%{clip-path:inset(-20% -10% -20% 0);filter:blur(0)}
-  85%{clip-path:inset(-20% -10% -20% 0);opacity:1}
-  100%{clip-path:inset(-20% -10% -20% 0);opacity:0}
-}
-@media(prefers-reduced-motion:reduce){.brand{animation:none}}
 
 h2 {
   font: 400 clamp(1.7rem, 5vw, 3.6rem)/1.1 'Cinzel Decorative', serif;
@@ -161,33 +150,6 @@ nav button.on {
   box-shadow: 0 0 50px #ff5c9e66, inset 0 0 50px #ff5c9e44;
 }
 
-.brand {
-  display: flex;
-  font: 400 clamp(3.2rem, 15vw, 9rem)/1 'Cinzel Decorative', serif;
-  margin: 0;
-  z-index: 1;
-}
-
-.brand span {
-  animation: drop 1s calc(var(--i) * .16s) cubic-bezier(.2, 1.6, .4, 1) both,
-             glow 2.4s calc(1.6s + var(--i) * .2s) ease-in-out infinite;
-}
-
-@keyframes drop {
-  from {
-    opacity: 0;
-    transform: translateY(-60vh) rotateY(540deg) scale(3);
-  }
-}
-
-@keyframes glow {
-  50% {
-    color: var(--pink);
-    text-shadow: 0 0 30px #ff3d8b;
-    translate: 0 -12px;
-  }
-}
-
 .script {
   font: 2rem 'Great Vibes', cursive;
   z-index: 1;
@@ -204,44 +166,6 @@ nav button.on {
   }
   to {
     rotate: 18deg;
-  }
-}
-
-.tape {
-  position: absolute;
-  width: 130%;
-  white-space: nowrap;
-  font: 1.3rem Anton, sans-serif;
-  font-style: italic;
-  background: var(--pink);
-  color: var(--ink);
-  padding: 6px;
-  z-index: 2;
-}
-
-.tape span {
-  display: inline-block;
-  animation: run 25s linear infinite;
-}
-
-.a {
-  top: 15%;
-  rotate: -6deg;
-}
-
-.b {
-  bottom: 13%;
-  rotate: 5deg;
-  background: #fff;
-}
-
-.b span {
-  animation-direction: reverse;
-}
-
-@keyframes run {
-  to {
-    translate: -50% 0;
   }
 }
 
@@ -503,36 +427,113 @@ footer, .none {
   box-shadow: 0 0 50px #fff9, inset 0 0 50px #fff9;
 }
 
-.brand {
-  color: #5c0d31;
-  text-shadow: 0 2px 0 #fff;
-}
-
-@keyframes glow {
-  50% {
-    color: #b8245f;
-    text-shadow: 0 0 24px #fff;
-    translate: 0 -12px;
-  }
-}
-
 .a {
   background: #5c0d31;
   color: #fff;
-/* n7ydo les bandes */
-.tape{display:none}
-
-/* Zelvya: talla3 o bri9 rose gold */
-.brand{animation:none;clip-path:none;filter:drop-shadow(0 4px 12px #5a0b3055)}
-.brand span{
-  padding:.1em 0;
-  color:transparent;text-shadow:none;
-  background:linear-gradient(110deg,#8e2453 35%,#e8a08f 45%,#fff3e8 50%,#e8a08f 55%,#8e2453 65%) 0 0/300% 100%;
-  -webkit-background-clip:text;background-clip:text;
-  animation:rise 1.2s calc(var(--i)*.15s) both,
-            shine 3.5s calc(1.5s + var(--i)*.12s) linear infinite;
 }
-@keyframes rise{from{opacity:0;translate:0 50px;filter:blur(10px)}}
-@keyframes shine{from{background-position:100% 0}to{background-position:0 0}}
-@media(prefers-reduced-motion:reduce){.brand span{animation:none}}
+
+.intro {
+  background: #fbe9ec;
+  color: #6d1840;
+}
+
+.intro > p, .script, .bow {
+  position: relative;
+  z-index: 1;
+}
+
+.arch {
+  border-color: #8e2453;
+  z-index: 1;
+}
+
+.brand {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  margin: 0;
+  font: 700 clamp(3.2rem, 15vw, 9rem)/1.2 'Cinzel Decorative', serif;
+  filter: drop-shadow(0 4px 12px #5a0b3055);
+}
+
+.brand span {
+  color: transparent;
+  background: linear-gradient(110deg, #8e2453 35%, #e8a08f 45%, #fff3e8 50%, #e8a08f 55%, #8e2453 65%) 0 0 / 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: rise 1.2s calc(var(--i) * .15s) both,
+             shine 3.5s calc(1.5s + var(--i) * .12s) linear infinite;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 50px;
+    filter: blur(10px);
+  }
+}
+
+@keyframes shine {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+
+.collage {
+  position: absolute;
+  inset: -20px;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.collage img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: cover;
+  animation: drift 8s ease-in-out infinite alternate;
+}
+
+.collage img:nth-child(even) {
+  animation-direction: alternate-reverse;
+}
+
+.collage:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #fbe9ecc4;
+}
+
+@keyframes drift {
+  from {
+    translate: 0 -14px;
+  }
+  to {
+    translate: 0 14px;
+  }
+}
+
+@media (max-width: 700px) {
+  .collage {
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(4, 1fr);
+  }
+}
+
+.admin main {
+  max-width: 800px;
+  margin: auto;
+  padding: 24px 16px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+  }
 }
