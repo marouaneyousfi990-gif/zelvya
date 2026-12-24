@@ -345,5 +345,64 @@
       document.querySelector(".intro").prepend(box);
     });
   </script>
+
+  <style>
+    .slide .art, .slide .it, #big {
+      touch-action: pan-y;
+      user-select: none;
+      -webkit-user-drag: none;
+      -webkit-touch-callout: none;
+    }
+    .slide .art {
+      cursor: grab;
+    }
+  </style>
+
+  <script>
+    /* glissement : doigt (téléphone) et souris (PC) */
+    let sx = null, sy = 0, zone = null, swiped = false;
+
+    function start(t, x, y) {
+      swiped = false;
+      zone = t.closest(".slide .art,#big");
+      sx = zone ? x : null;
+      sy = y;
+    }
+
+    function end(x, y) {
+      if (sx === null) return;
+      const dx = x - sx, dy = y - sy;
+      sx = null;
+      if (Math.abs(dx) < 30 || Math.abs(dx) < Math.abs(dy)) return;
+      swiped = true;
+      setTimeout(() => swiped = false, 400);
+      const step = dx < 0 ? 1 : -1;
+      if (zone.id === "big") {
+        const t = cols(cur).length;
+        if (t > 1) setC((ci + step + t) % t);
+        return;
+      }
+      const sec = zone.closest(".slide"), n = sec.querySelectorAll(".it").length;
+      if (n < 2) return;
+      const k = +sec.querySelector('.it[data-pos="0"]').dataset.k;
+      draw(sec, (k + step + n) % n);
+      accent(sec.dataset.c);
+    }
+
+    addEventListener("touchstart", e => start(e.target, e.touches[0].clientX, e.touches[0].clientY), { passive: true });
+    addEventListener("touchend", e => end(e.changedTouches[0].clientX, e.changedTouches[0].clientY));
+    addEventListener("touchcancel", () => sx = null);
+    addEventListener("mousedown", e => start(e.target, e.clientX, e.clientY));
+    addEventListener("mouseup", e => end(e.clientX, e.clientY));
+    addEventListener("dragstart", e => { if (e.target.tagName === "IMG") e.preventDefault() });
+    addEventListener("click", e => {
+      if (swiped) {
+        e.stopPropagation();
+        e.preventDefault();
+        swiped = false;
+      }
+    }, true);
+  </script>
 </body>
 </html>
+```[cite: 20]
