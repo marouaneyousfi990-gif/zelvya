@@ -519,4 +519,20 @@ footer, .none {
 .a {
   background: #5c0d31;
   color: #fff;
+/* n7ydo les bandes */
+.tape{display:none}
+
+/* Zelvya: talla3 o bri9 rose gold */
+.brand{animation:none;clip-path:none;filter:drop-shadow(0 4px 12px #5a0b3055)}
+.brand span{
+  padding:.1em 0;
+  color:transparent;text-shadow:none;
+  background:linear-gradient(110deg,#8e2453 35%,#e8a08f 45%,#fff3e8 50%,#e8a08f 55%,#8e2453 65%) 0 0/300% 100%;
+  -webkit-background-clip:text;background-clip:text;
+  animation:rise 1.2s calc(var(--i)*.15s) both,
+            shine 3.5s calc(1.5s + var(--i)*.12s) linear infinite;
+}
+@keyframes rise{from{opacity:0;translate:0 50px;filter:blur(10px)}}
+@keyframes shine{from{background-position:100% 0}to{background-position:0 0}}
+@media(prefers-reduced-motion:reduce){.brand span{animation:none}}
 }
