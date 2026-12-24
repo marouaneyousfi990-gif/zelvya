@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@400;500&family=Great+Vibes&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=10">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@400;500&family=Great+Vibes&family=UnifrakturMaguntia&family=Anton&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=11">
   <title>Zelvya</title>
 </head>
 <body>
@@ -19,12 +19,27 @@
   <main>
     <div id="home">
       <section class="intro">
-        <video src="intro.mp4" poster="silk.jpg" autoplay loop muted playsinline aria-label="Zelvya"></video>
+        <div class="arch"></div>
+        <div class="tape a">
+          <span>ZELVYA ✦ ATHLETIC CLUB ♡ ZELVYA ✦ ATHLETIC CLUB ♡ ZELVYA ✦ ATHLETIC CLUB ♡ ZELVYA ✦ ATHLETIC CLUB ♡ ZELVYA ✦ ATHLETIC CLUB ♡ ZELVYA ✦ ATHLETIC CLUB ♡ ZELVYA ✦ ATHLETIC CLUB ♡ ZELVYA ✦ ATHLETIC CLUB ♡ </span>
+        </div>
+        <div class="bow">🎀</div>
+        <h1 class="brand" aria-label="Zelvya">
+          <span style="--i:0">Z</span>
+          <span style="--i:1">e</span>
+          <span style="--i:2">l</span>
+          <span style="--i:3">v</span>
+          <span style="--i:4">y</span>
+          <span style="--i:5">a</span>
+        </h1>
+        <p class="script">coquette · gothic · sport</p>
+        <div class="tape b">
+          <span>ZELVYA ✦ ATHLETIC CLUB ♡ ZELVYA ✦ ATHLETIC CLUB ♡ ZELVYA ✦ ATHLETIC CLUB ♡ ZELVYA ✦ ATHLETIC CLUB ♡ ZELVYA ✦ ATHLETIC CLUB ♡ ZELVYA ✦ ATHLETIC CLUB ♡ ZELVYA ✦ ATHLETIC CLUB ♡ ZELVYA ✦ ATHLETIC CLUB ♡ </span>
+        </div>
         <p>Scroll ↓</p>
       </section>
 
-      <h2 class="title">🎀 La collection 🎀</h2>
-      <div id="list" class="grid">Chargement…</div>
+      <div id="list">Chargement…</div>
 
       <footer>
         Livraison gratuite partout au Maroc, paiement à la livraison<br>
@@ -79,7 +94,21 @@
 
     function grid() {
       const l = items.filter(p => (cat === "Tout" || p.category === cat) && norm(p.name + " " + p.category).includes(norm(q.value)));
-      list.innerHTML = l.map(card).join("") || `<p class="none">Aucun article trouvé.</p>`;
+      list.innerHTML = l.map(p => `
+        <section class="stage slide" data-id="${p.id}">
+          <span class="word">Zelvya</span>
+          <div class="info"></div>
+          <div class="art">
+            ${cols(p).map((x, n) => `<img class="it" loading="lazy" src="${esc(x.i[0])}" alt="${esc(p.name + " " + x.c)}" data-k="${n}">`).join("")}
+          </div>
+        </section>
+      `).join("") || `<p class="none">Aucun article trouvé.</p>`;
+      io.disconnect();
+      list.querySelectorAll(".slide").forEach(sec => {
+        draw(sec, 0);
+        io.observe(sec);
+      });
+      grow();
     }
 
     function menu() {
@@ -105,17 +134,45 @@
     };
 
     const tones = {
-      noir: "#2b2226",
-      blanc: "#a88f7f",
-      rose: "#c4557c",
-      rouge: "#a92d42",
-      bleu: "#526394",
-      vert: "#4f7f66",
-      beige: "#a07c5a",
-      marron: "#7a5140",
-      gris: "#6d6a70",
-      violet: "#75548f",
-      jaune: "#a87c16"
+      noir: "#140b12",
+      blanc: "#8d7b85",
+      rose: "#b8245f",
+      rouge: "#7c0a24",
+      bleu: "#1f2f6b",
+      vert: "#14503c",
+      beige: "#8a6a4e",
+      marron: "#4a2519",
+      gris: "#46434a",
+      violet: "#452060",
+      jaune: "#8a6200"
+    };
+
+    const accent = c => document.documentElement.style.setProperty("--accent", c);
+    const io = new IntersectionObserver(l => l.forEach(e => {
+      e.target.classList.toggle("in", e.isIntersecting);
+      if (e.isIntersecting) accent(e.target.dataset.c);
+    }), { threshold: .55 });
+
+    function draw(sec, k) {
+      const p = items.find(p => p.id === +sec.dataset.id), C = cols(p);
+      sec.dataset.c = tones[norm(C[k].c).split(" ")[0]] || "#a8325e";
+      sec.querySelectorAll(".it").forEach((im, n) => im.dataset.pos = Math.min((n - k + C.length) % C.length, 3));
+      sec.querySelector(".info").innerHTML = `
+        <small>${esc(p.category)}</small>
+        <h2>${esc(p.name)}</h2>
+        ${tag(p)}<br>
+        ${C.map((x, n) => x.c ? `<button class="chip ${n === k ? "on" : ""}" data-k="${n}">${esc(x.c)}</button>` : "").join("")}<br>
+        <button class="want" onclick="openP(${p.id})">${p.sizes ? "Je le veux ♡" : "Épuisé"}</button>
+      `;
+    }
+
+    list.onclick = e => {
+      const sec = e.target.closest(".slide");
+      if (e.target.matches(".it") && e.target.dataset.pos === "0") return openP(+sec.dataset.id);
+      if (sec && e.target.dataset.k) {
+        draw(sec, +e.target.dataset.k);
+        accent(sec.dataset.c);
+      }
     };
 
     function openP(id) {
@@ -126,6 +183,7 @@
       cur = location.hash.startsWith("#p=") && items.find(p => p.id === +location.hash.slice(3));
       home.hidden = !!cur;
       pp.hidden = !cur;
+      if (cur) accent("#a8325e");
       document.body.classList.toggle("silk", !!cur);
       if (cur) {
         ci = 0;
@@ -137,6 +195,14 @@
     }
 
     onhashchange = route;
+
+    function grow() {
+      list.querySelectorAll(".slide").forEach(x =>
+        x.style.setProperty("--g", Math.max(0, Math.min(1, 1 - x.getBoundingClientRect().top / innerHeight)))
+      );
+    }
+
+    addEventListener("scroll", () => requestAnimationFrame(grow), { passive: true });
     let last = 0;
 
     function setC(n) {
@@ -189,6 +255,7 @@
         big.classList.add("swap");
         last = ci;
       }
+      accent(tones[norm(C[ci].c).split(" ")[0]] || "#a8325e");
     }
 
     function add() {
