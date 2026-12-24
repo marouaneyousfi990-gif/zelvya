@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@400;500&family=Great+Vibes&family=Cinzel+Decorative:wght@700&family=Quicksand:wght@500;700&family=Anton&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=12">
+  <link rel="stylesheet" href="style.css?v=20">
   <title>Zelvya</title>
 </head>
 <body>
@@ -20,9 +20,6 @@
     <div id="home">
       <section class="intro">
         <div class="arch"></div>
-        <div class="tape a">
-          <span>ZELVYA ✦ ATHLETIC CLUB ♡ ZELVYA ✦ ATHLETIC CLUB ♡ ZELVYA ✦ ATHLETIC CLUB ♡ ZELVYA ✦ ATHLETIC CLUB ♡ ZELVYA ✦ ATHLETIC CLUB ♡ ZELVYA ✦ ATHLETIC CLUB ♡ ZELVYA ✦ ATHLETIC CLUB ♡ ZELVYA ✦ ATHLETIC CLUB ♡ </span>
-        </div>
         <div class="bow">🎀</div>
         <h1 class="brand" aria-label="Zelvya">
           <span style="--i:0">Z</span>
@@ -33,9 +30,6 @@
           <span style="--i:5">a</span>
         </h1>
         <p class="script">coquette · gothic · sport</p>
-        <div class="tape b">
-          <span>ZELVYA ✦ ATHLETIC CLUB ♡ ZELVYA ✦ ATHLETIC CLUB ♡ ZELVYA ✦ ATHLETIC CLUB ♡ ZELVYA ✦ ATHLETIC CLUB ♡ ZELVYA ✦ ATHLETIC CLUB ♡ ZELVYA ✦ ATHLETIC CLUB ♡ ZELVYA ✦ ATHLETIC CLUB ♡ ZELVYA ✦ ATHLETIC CLUB ♡ </span>
-        </div>
         <p>Scroll ↓</p>
       </section>
 
@@ -335,5 +329,21 @@
     <i style="left:54%;animation-duration:9s;animation-delay:-18.2s"></i>
     <i style="left:15%;animation-duration:10s;animation-delay:-19.5s"></i>
   </div>
+
+  <script>
+    db.from("products").select("colors,image").then(({ data }) => {
+      const urls = (data || []).flatMap(p => p.colors?.length ? p.colors.flatMap(c => c.i) : [p.image]).filter(Boolean);
+      if (!urls.length) return;
+      const box = document.createElement("div");
+      box.className = "collage";
+      for (let n = 0; n < 12; n++) {
+        const img = new Image();
+        img.src = urls[n % urls.length];
+        img.alt = "";
+        box.append(img);
+      }
+      document.querySelector(".intro").prepend(box);
+    });
+  </script>
 </body>
 </html>
